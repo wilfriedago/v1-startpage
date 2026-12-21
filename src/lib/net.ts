@@ -6,6 +6,9 @@ import { load, save } from './storage'
 // skips the doomed direct attempt.
 
 const TIMEOUT = 10_000
+
+/** In the extension build every site can be read directly: no proxy, no failed first attempt. */
+export const DIRECT = import.meta.env.MODE === 'extension'
 const proxiedHosts = new Set(load<string[]>('proxied-hosts') ?? [])
 
 export interface GetOptions {
@@ -58,6 +61,7 @@ export async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> 
 /** Fetch text, falling back to the proxy when the server doesn't allow cross-origin reads. */
 export async function getText(url: string, proxy: string, opts: GetOptions | AbortSignal = {}): Promise<string> {
     const o = opts instanceof AbortSignal ? { signal: opts } : opts
+    if (DIRECT) return read(await get(url, o), o.until)
     const host = new URL(url).host
     if (!proxiedHosts.has(host)) {
         try {

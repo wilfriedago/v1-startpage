@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
+    "build:extension": "vp build --mode extension",
     "preview": "vp preview",
     "deploy:local": "vp build && cp dist/index.html /tmp/startpage.html",
     "check": "vp check && svelte-check --tsconfig ./tsconfig.json",

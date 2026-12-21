@@ -6,7 +6,7 @@
     import Toggle from 'prism/Toggle'
 
     import { discoverFeed, resolveChannel } from '../lib/feeds'
-    import { toURL } from '../lib/net'
+    import { DIRECT, toURL } from '../lib/net'
     import { DEFAULT_PROXY, settings, type City, type FocusTarget } from '../lib/settings.svelte'
     import { utcLabel } from '../lib/time'
     import Icon from './icon.svelte'
@@ -370,27 +370,29 @@
             </section>
 
             <section class="flex flex-col gap-2.5">
-                <div class={groupHead}>
-                    <h3 class={h3}><label for="proxy">Feed proxy</label></h3>
-                    {#if settings.proxy !== DEFAULT_PROXY}
-                        <button type="button" class={linkButton} onclick={() => (settings.proxy = DEFAULT_PROXY)}>
-                            Reset
-                        </button>
-                    {/if}
-                </div>
-                <Input
-                    id="proxy"
-                    aria-label="Feed proxy"
-                    small
-                    class="text-base"
-                    bind:value={settings.proxy}
-                    spellcheck={false}
-                    autocomplete="off"
-                />
-                <p class="text-xs leading-[1.45] font-normal text-tertiary">
-                    Most feeds and YouTube don't allow requests from a local file, so they go through this proxy. The
-                    feed URL is appended to it. Point it at your own proxy for privacy and speed.
-                </p>
+                {#if !DIRECT}
+                    <div class={groupHead}>
+                        <h3 class={h3}><label for="proxy">Feed proxy</label></h3>
+                        {#if settings.proxy !== DEFAULT_PROXY}
+                            <button type="button" class={linkButton} onclick={() => (settings.proxy = DEFAULT_PROXY)}>
+                                Reset
+                            </button>
+                        {/if}
+                    </div>
+                    <Input
+                        id="proxy"
+                        aria-label="Feed proxy"
+                        small
+                        class="text-base"
+                        bind:value={settings.proxy}
+                        spellcheck={false}
+                        autocomplete="off"
+                    />
+                    <p class="text-xs leading-[1.45] font-normal text-tertiary">
+                        Most feeds and YouTube don't allow requests from a local file, so they go through this proxy.
+                        The feed URL is appended to it. Point it at your own proxy for privacy and speed.
+                    </p>
+                {/if}
                 <span class="flex">
                     <Button
                         class="text-base"

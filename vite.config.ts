@@ -2,8 +2,11 @@ import { fileURLToPath } from 'node:url'
 
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
+import type { Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { defineConfig } from 'vite-plus'
+
+import { extension } from './vite.extension'
 
 // Prism's package root re-exports every component (including the WebGL shimmer and its `ogl`
 // dependency) and marks .svelte files as side-effectful, so importing from the root would pull
@@ -22,7 +25,17 @@ const runes = {
 } as const
 
 export default defineConfig({
-    plugins: [tailwindcss(), svelte(), viteSingleFile({ removeViteModuleLoader: true })],
+    plugins: [
+        tailwindcss(),
+        svelte(),
+        // The file:// page is one self-contained HTML file; the extension build keeps separate files.
+        {
+            ...(viteSingleFile({ removeViteModuleLoader: true }) as Plugin),
+            apply: (_, env) => env.mode !== 'extension'
+        },
+        extension()
+    ],
+
     resolve: {
         alias: [{ find: /^prism\/(.+)$/, replacement: `${prismComponents}$1.svelte` }]
     },
@@ -34,7 +47,7 @@ export default defineConfig({
 
     // `vp lint` (Oxlint). `vp check` runs this, the formatter and the TypeScript check together.
     lint: {
-        ignorePatterns: ['dist/**', '.design/**'],
+        ignorePatterns: ['dist/**', 'dist-extension/**', '.design/**'],
         plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import', 'promise'],
         categories: {
             correctness: 'error',
@@ -98,7 +111,7 @@ export default defineConfig({
 
     // `vp fmt` (Oxfmt, Prettier-compatible). Matches the existing code style.
     fmt: {
-        ignorePatterns: ['dist/**', '.design/**', '.vscode/**', 'pnpm-lock.yaml'],
+        ignorePatterns: ['dist/**', 'dist-extension/**', '.design/**', '.vscode/**', 'pnpm-lock.yaml'],
         printWidth: 120,
         tabWidth: 4,
         useTabs: false,
