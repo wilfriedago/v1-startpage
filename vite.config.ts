@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import tailwindcss from "@tailwindcss/vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
 // Prism's package root re-exports every component (including the WebGL shimmer and its `ogl`
@@ -11,7 +12,7 @@ const prismComponents = fileURLToPath(
 );
 
 export default defineConfig({
-    plugins: [svelte(), viteSingleFile({ removeViteModuleLoader: true })],
+    plugins: [tailwindcss(), svelte(), viteSingleFile({ removeViteModuleLoader: true })],
     resolve: {
         alias: [{ find: /^prism\/(.+)$/, replacement: `${prismComponents}$1.svelte` }],
     },

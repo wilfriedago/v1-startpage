@@ -5,7 +5,7 @@
 </script>
 
 <svg
-    class={["icon", className]}
+    class={["block shrink-0", className]}
     width={size}
     height={size}
     viewBox="0 0 24 24"
@@ -18,10 +18,3 @@
 >
     {@html iconMarkup(name)}
 </svg>
-
-<style>
-    .icon {
-        flex: 0 0 auto;
-        display: block;
-    }
-</style>

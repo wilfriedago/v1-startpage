@@ -3,7 +3,7 @@
     import Input from "prism/Input";
     import Spinner from "prism/Spinner";
     import type { IconName } from "../../lib/icons";
-    import Icon from "../Icon.svelte";
+    import Icon from "../icon.svelte";
 
     type Props = {
         id: string;
@@ -37,11 +37,12 @@
     }
 </script>
 
-<form class="add" {onsubmit}>
+<form class="flex items-center gap-2" {onsubmit}>
     <Input
         {id}
         aria-label={label}
         small
+        class="text-base"
         {placeholder}
         autocomplete="off"
         spellcheck={false}
@@ -53,34 +54,8 @@
     >
         {#snippet leading()}<Icon name={icon} size={16} />{/snippet}
     </Input>
-    <Button primary type="submit" disabled={!value.trim() || pending}>
+    <Button class="min-w-16 shrink-0 justify-center text-base" primary type="submit" disabled={!value.trim() || pending}>
         {#if pending}<Spinner size={16} />{:else}Add{/if}
     </Button>
 </form>
-{#if error}<p class="error" id="{id}-error" role="alert">{error}</p>{/if}
-
-<style>
-    .add {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-    }
-
-    .add :global(.input-field) {
-        font-size: 14px;
-    }
-
-    .add :global(button) {
-        flex: 0 0 auto;
-        font-size: 14px;
-        min-width: 64px;
-        justify-content: center;
-    }
-
-    .error {
-        margin-top: 6px;
-        font-size: 12px;
-        font-weight: 400;
-        color: var(--warn-text);
-    }
-</style>
+{#if error}<p class="mt-1.5 text-xs font-normal text-warn-text" id="{id}-error" role="alert">{error}</p>{/if}

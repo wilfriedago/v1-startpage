@@ -1,3 +1,8 @@
+@import "tailwindcss";
+/* Prism's element and component styles go in a layer below Tailwind's utilities, so a utility
+   class always wins over Prism's defaults (they are unlayered in the package). */
+@import "@imput/helium-prism/styles.css" layer(components);
+
 /* IBM Plex Mono, Latin subset, inlined into the HTML at build time: no font request at runtime. */
 @font-face {
     font-family: "IBM Plex Mono";
@@ -20,6 +25,7 @@
     font-display: block;
     src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
 }
+
 
 /* Light tokens. Prism defines the base palette; these extend it with the startpage's own roles. */
 :root,
@@ -128,36 +134,134 @@
     --shimmer-speed-up-shine-boost: 0.15;
 }
 
+/* Shared, theme-independent tokens (Prism reads --font). */
 :root {
     --font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --divider: color-mix(in srgb, var(--helium-elevated) 12%, transparent);
     --surface: var(--helium-elevated-7);
     --surface-hover: var(--helium-elevated-10);
     --page-x: clamp(24px, 5vw, 96px);
-    letter-spacing: 0;
 }
 
-body {
-    min-height: 100vh;
+/* Tailwind's design tokens, pointing at the CSS variables above so they follow the theme.
+   Tailwind's default palette, type scale and breakpoints are replaced, not extended. */
+@theme inline {
+    --color-*: initial;
+    --color-primary: var(--primary);
+    --color-secondary: var(--secondary);
+    --color-tertiary: var(--tertiary);
+    --color-accent: var(--helium-blue);
+    --color-accent-text: var(--accent-text);
+    --color-surface: var(--surface);
+    --color-surface-hover: var(--surface-hover);
+    --color-skeleton: var(--helium-elevated-10);
+    --color-divider: var(--divider);
+    --color-sheet: var(--sheet);
+    --color-scrim: var(--scrim);
+    --color-icon-disc: var(--icon-disc);
+    --color-new: var(--new-dot);
+    --color-segment-on: var(--segment-on);
+    --color-warn-bg: var(--warn-bg);
+    --color-warn-text: var(--warn-text);
+    --color-warn-icon: var(--warn-icon);
+
+    --font-*: initial;
+    --font-sans: var(--font);
+    --font-mono: var(--font);
+
+    --text-*: initial;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-md: 15px;
+    --text-lg: 16px;
+    --text-xl: 18px;
+    --text-2xl: 28px;
+    --text-3xl: 56px;
+
+    --breakpoint-*: initial;
+    --breakpoint-md: 760px;
+    --breakpoint-sheet: 900px;
+    --breakpoint-lg: 1100px;
+
+    --radius-*: initial;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+    --radius-2xl: 20px;
+
+    --shadow-*: initial;
+    --shadow-pill: 0 6px 20px rgb(0 0 0 / 0.18), 0 0 0 1px var(--divider);
+    --shadow-popover: 0 10px 30px rgb(13 28 100 / 0.16), 0 0 0 1px var(--divider);
+    --shadow-sheet: 0 12px 40px rgb(13 28 100 / 0.15);
+    --shadow-segment: var(--segment-shadow);
+
+    --animate-fade-in: fade-in 0.15s ease-out;
+    --animate-slide-in: slide-in 0.2s ease-out;
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes slide-in {
+        from {
+            opacity: 0;
+            translate: 24px 0;
+        }
+    }
 }
 
-/* Prism styles every <a> and <p> as 16px secondary text; the page sets its own sizes. */
-a {
-    text-decoration: none;
+/* Prism hides scrollbars everywhere; these fade the edge of a scroll area while there is more
+   to scroll in that direction. A scroll-driven animation does it without JS, and an area that
+   can't scroll has an inactive timeline, so it gets no fade at all. */
+@utility scroll-fade-x {
+    animation: scroll-fade-x linear both;
+    animation-timeline: scroll(self inline);
 }
 
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+@utility scroll-fade-y {
+    animation: scroll-fade-y linear both;
+    animation-timeline: scroll(self block);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    * {
-        transition: none !important;
-        animation: none !important;
+@utility scrollbar-none {
+    scrollbar-width: none;
+}
+
+@keyframes scroll-fade-x {
+    from,
+    95% {
+        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    }
+    to {
+        mask-image: none;
+    }
+}
+
+@keyframes scroll-fade-y {
+    from {
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    }
+    5%,
+    95% {
+        mask-image: linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 40px), transparent);
+    }
+    to {
+        mask-image: linear-gradient(to bottom, transparent, #000 24px);
+    }
+}
+
+/* Prism's skeleton and shimmer handle reduced motion themselves; the page's own animations use
+   motion-safe:, and transitions are switched off here. */
+@layer base {
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            transition: none !important;
+        }
     }
 }

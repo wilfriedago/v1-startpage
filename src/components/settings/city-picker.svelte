@@ -4,7 +4,7 @@
     import { cityLabel, type City } from "../../lib/settings.svelte";
     import { utcLabel } from "../../lib/time";
     import { searchPlaces, type Place } from "../../lib/weather";
-    import Icon from "../Icon.svelte";
+    import Icon from "../icon.svelte";
 
     type Props = {
         id: string;
@@ -89,11 +89,12 @@
     }
 </script>
 
-<div class="picker">
+<div class="relative min-w-0 flex-1">
     <Input
         {id}
         aria-label={label}
         small
+        class="text-base"
         {placeholder}
         autocomplete="off"
         spellcheck={false}
@@ -117,84 +118,30 @@
     </Input>
 
     {#if open && query.trim().length >= 2 && !loading}
-        <ul class="results" id="{id}-list" role="listbox" aria-label="{label} results">
+        <ul
+            class="absolute inset-x-0 top-[calc(100%+6px)] z-3 rounded-lg bg-sheet p-1 shadow-popover"
+            id="{id}-list" role="listbox" aria-label="{label} results">
             {#each results as p, i (`${p.lat},${p.lon}`)}
                 <!-- svelte-ignore a11y_click_events_have_key_events (keyboard selection happens in the combobox input) -->
                 <li
                     id="{id}-opt-{i}"
                     role="option"
                     aria-selected={i === active}
-                    class={{ active: i === active }}
+                    class={[
+                        "grid cursor-pointer grid-cols-[auto_1fr_auto] items-baseline gap-2.5 rounded-md px-2.5 py-2.25 text-base text-primary",
+                        i === active && "bg-surface-hover",
+                    ]}
                     onpointerdown={(e) => e.preventDefault()}
                     onclick={() => pick(p)}
                     onpointerenter={() => (active = i)}
                 >
-                    <span class="name">{p.name}</span>
-                    <span class="where">{[p.region, p.country].filter(Boolean).join(", ")}</span>
-                    <span class="tz">{utcLabel(new Date(), p.tz)}</span>
+                    <span>{p.name}</span>
+                    <span class="truncate text-xs font-normal text-tertiary">{[p.region, p.country].filter(Boolean).join(", ")}</span>
+                    <span class="text-xs font-normal whitespace-nowrap text-tertiary">{utcLabel(new Date(), p.tz)}</span>
                 </li>
             {:else}
-                <li class="empty" role="presentation">{failed ? "Search is unavailable offline" : "No matching places"}</li>
+                <li class="px-2.5 py-2.25 text-xs text-tertiary" role="presentation">{failed ? "Search is unavailable offline" : "No matching places"}</li>
             {/each}
         </ul>
     {/if}
 </div>
-
-<style>
-    .picker {
-        position: relative;
-        flex: 1;
-        min-width: 0;
-    }
-
-    .picker :global(.input-field) {
-        font-size: 14px;
-    }
-
-    .results {
-        position: absolute;
-        z-index: 3;
-        top: calc(100% + 6px);
-        left: 0;
-        right: 0;
-        margin: 0;
-        padding: 4px;
-        list-style: none;
-        border-radius: var(--mid-border-radius);
-        background: var(--sheet);
-        box-shadow: 0 10px 30px rgb(13 28 100 / 0.16), 0 0 0 1px var(--divider);
-    }
-
-    li {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
-        align-items: baseline;
-        gap: 10px;
-        padding: 9px 10px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 14px;
-        color: var(--primary);
-    }
-
-    li.active {
-        background: var(--surface-hover);
-    }
-
-    .where,
-    .tz {
-        font-size: 12px;
-        font-weight: 400;
-        color: var(--tertiary);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .empty {
-        display: block;
-        cursor: default;
-        font-size: 12px;
-        color: var(--tertiary);
-    }
-</style>

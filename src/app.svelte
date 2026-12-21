@@ -2,14 +2,14 @@
     import Button from "prism/Button";
     import GradientShimmer from "prism/GradientShimmer";
     import { onMount } from "svelte";
-    import Clock from "./components/Clock.svelte";
-    import Icon from "./components/Icon.svelte";
-    import News from "./components/News.svelte";
-    import Settings from "./components/Settings.svelte";
-    import Shortcuts from "./components/Shortcuts.svelte";
-    import StatusPill from "./components/StatusPill.svelte";
-    import Videos from "./components/Videos.svelte";
-    import Weather from "./components/Weather.svelte";
+    import Clock from "./components/clock.svelte";
+    import Icon from "./components/icon.svelte";
+    import News from "./components/news.svelte";
+    import Settings from "./components/settings.svelte";
+    import Shortcuts from "./components/shortcuts.svelte";
+    import StatusPill from "./components/status-pill.svelte";
+    import Videos from "./components/videos.svelte";
+    import Weather from "./components/weather.svelte";
     import { clock, startClock, trackSeen } from "./lib/clock.svelte";
     import { fetchNews, fetchVideos } from "./lib/feeds";
     import { resource } from "./lib/resource.svelte";
@@ -139,16 +139,28 @@
     <GradientShimmer background />
 {/if}
 
-<div class={["page", { "has-weather": settings.show.weather }]}>
-    <header class="top">
-        <span bind:this={settingsButton} class="settings-button">
+<!-- From 760px the page is exactly one window tall and never scrolls: the News and Videos
+     columns take the height that's left and scroll on their own. The feeds row keeps a minimum
+     height, so in a very short window the page scrolls instead of squeezing them away. Narrow
+     windows stack everything and scroll normally. -->
+<div
+    class="relative z-1 flex min-h-dvh flex-col px-(--page-x) pt-6 pb-10 [--clock-size:96px] md:h-dvh md:overflow-y-auto md:pb-6 md:[--clock-size:116px] lg:[--clock-size:160px]"
+>
+    <header class="flex h-9.5 shrink-0 justify-end">
+        <span bind:this={settingsButton}>
             <Button circle aria-label="Settings" title="Settings" onclick={() => openSettings()}>
                 <Icon name="settings" />
             </Button>
         </span>
     </header>
 
-    <section class="hero" aria-label="Time and weather">
+    <section
+        class={[
+            "grid shrink-0 grid-cols-1 pt-4 md:pt-5 lg:gap-14 lg:pt-2",
+            settings.show.weather && "lg:grid-cols-[minmax(0,1fr)_clamp(360px,30vw,440px)]",
+        ]}
+        aria-label="Time and weather"
+    >
         <Clock
             now={clock.now}
             home={settings.home}
@@ -158,18 +170,25 @@
             showClocks={settings.show.clocks}
         />
         {#if settings.show.weather}
-            <Weather res={weather} city={weatherCity()} hour12={settings.hour12} />
+            <div class="mt-7 grid border-t border-divider pt-6 md:pt-7 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+                <Weather res={weather} city={weatherCity()} hour12={settings.hour12} />
+            </div>
         {/if}
     </section>
 
     {#if settings.show.shortcuts}
-        <div class="shortcuts-row">
+        <div class="mt-7 shrink-0 border-y border-divider py-3.5 md:mt-8 md:py-4 lg:mt-10">
             <Shortcuts items={settings.shortcuts} onadd={() => openSettings("shortcuts")} />
         </div>
     {/if}
 
     {#if settings.show.news || settings.show.videos}
-        <div class={["feeds", { single: !both }]}>
+        <div
+            class={[
+                "grid grid-cols-1 gap-11 pt-11 md:min-h-72 md:flex-1 md:grid-rows-[minmax(0,1fr)] md:gap-10 md:pt-9 lg:gap-16",
+                both ? "md:grid-cols-2" : "md:max-w-180",
+            ]}
+        >
             {#if settings.show.news}
                 <News
                     res={news}
@@ -214,118 +233,3 @@
         }}
     />
 {/if}
-
-<style>
-    .page {
-        --clock-size: 160px;
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        min-height: 100dvh;
-        padding: 24px var(--page-x) 56px;
-    }
-
-    .top {
-        display: flex;
-        justify-content: flex-end;
-        height: 38px;
-    }
-
-    .settings-button {
-        flex: 0 0 auto;
-    }
-
-    .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 56px;
-        padding-top: 8px;
-    }
-
-    .has-weather .hero {
-        grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 440px);
-    }
-
-    .shortcuts-row {
-        margin-top: 48px;
-        padding: 20px 0;
-        border-block: 1px solid var(--divider);
-    }
-
-    .hero > :global(.weather) {
-        padding-left: 40px;
-        border-left: 1px solid var(--divider);
-    }
-
-    .feeds {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 64px;
-        padding-top: 56px;
-        align-items: start;
-    }
-
-    .feeds.single {
-        grid-template-columns: minmax(0, 1fr);
-        max-width: 720px;
-    }
-
-    @media (max-width: 1099px) {
-        .page {
-            --clock-size: 116px;
-            padding: 24px 48px 48px;
-        }
-
-        .has-weather .hero {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 0;
-            padding-top: 20px;
-        }
-
-        .hero > :global(.weather) {
-            margin-top: 28px;
-            padding: 28px 0 0;
-            border-left: 0;
-            border-top: 1px solid var(--divider);
-        }
-
-        .shortcuts-row {
-            margin-top: 36px;
-            padding: 16px 0;
-        }
-
-        .feeds {
-            gap: 40px;
-            padding-top: 44px;
-        }
-    }
-
-    @media (max-width: 759px) {
-        .page {
-            --clock-size: 96px;
-            padding: 20px 24px 40px;
-        }
-
-        .has-weather .hero {
-            padding-top: 16px;
-        }
-
-        .shortcuts-row {
-            margin-top: 28px;
-            padding: 14px 0;
-        }
-
-        .hero > :global(.weather) {
-            padding-top: 24px;
-            gap: 18px;
-        }
-
-        .feeds {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 44px;
-            padding-top: 44px;
-        }
-    }
-</style>
