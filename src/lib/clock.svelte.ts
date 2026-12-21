@@ -6,20 +6,20 @@ export const clock = $state({ now: Date.now() })
 let timer: ReturnType<typeof setTimeout> | undefined
 
 export function startClock(everySecond: boolean): () => void {
-    const tick = () => {
-        clock.now = Date.now()
-        const step = everySecond ? 1000 : 60000
-        timer = setTimeout(tick, step - (clock.now % step) + 5)
-    }
+  const tick = () => {
+    clock.now = Date.now()
+    const step = everySecond ? 1000 : 60000
+    timer = setTimeout(tick, step - (clock.now % step) + 5)
+  }
+  clearTimeout(timer)
+  tick()
+  // Timers are throttled in background tabs; snap back as soon as the tab is visible again.
+  const onVisible = () => document.visibilityState === 'visible' && tick()
+  document.addEventListener('visibilitychange', onVisible)
+  return () => {
     clearTimeout(timer)
-    tick()
-    // Timers are throttled in background tabs; snap back as soon as the tab is visible again.
-    const onVisible = () => document.visibilityState === 'visible' && tick()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-        clearTimeout(timer)
-        document.removeEventListener('visibilitychange', onVisible)
-    }
+    document.removeEventListener('visibilitychange', onVisible)
+  }
 }
 
 // "New since you last looked": items published after the previous time a startpage tab was
@@ -27,14 +27,14 @@ export function startClock(everySecond: boolean): () => void {
 export const lastSeen = load<number>('seen') ?? 0
 
 export function trackSeen(): () => void {
-    const mark = () => document.visibilityState === 'hidden' && save('seen', Date.now())
-    const leave = () => save('seen', Date.now())
-    document.addEventListener('visibilitychange', mark)
-    window.addEventListener('pagehide', leave)
-    return () => {
-        document.removeEventListener('visibilitychange', mark)
-        window.removeEventListener('pagehide', leave)
-    }
+  const mark = () => document.visibilityState === 'hidden' && save('seen', Date.now())
+  const leave = () => save('seen', Date.now())
+  document.addEventListener('visibilitychange', mark)
+  window.addEventListener('pagehide', leave)
+  return () => {
+    document.removeEventListener('visibilitychange', mark)
+    window.removeEventListener('pagehide', leave)
+  }
 }
 
 export const isNew = (ts: number) => lastSeen > 0 && ts > lastSeen

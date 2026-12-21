@@ -10,6 +10,7 @@
     "preview": "vp preview",
     "deploy:local": "vp build && cp dist/index.html /tmp/startpage.html",
     "check": "vp check && svelte-check --tsconfig ./tsconfig.json",
+    "check:fix": "vp check --fix && svelte-check --tsconfig ./tsconfig.json",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
     "fmt": "vp fmt",

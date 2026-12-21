@@ -1,5 +1,5 @@
 import { vitePreprocess, type SvelteConfig } from '@sveltejs/vite-plugin-svelte'
 
 export default {
-    preprocess: vitePreprocess({ script: false })
+  preprocess: vitePreprocess({ script: false })
 } satisfies SvelteConfig

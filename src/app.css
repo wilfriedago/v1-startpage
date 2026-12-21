@@ -5,88 +5,59 @@
 
 /* IBM Plex Mono, Latin subset, inlined into the HTML at build time: no font request at runtime. */
 @font-face {
-    font-family: 'IBM Plex Mono';
-    font-style: normal;
-    font-weight: 300;
-    font-display: block;
-    src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-300-normal.woff2') format('woff2');
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+  src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-300-normal.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'IBM Plex Mono';
-    font-style: normal;
-    font-weight: 400;
-    font-display: block;
-    src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'IBM Plex Mono';
-    font-style: normal;
-    font-weight: 500;
-    font-display: block;
-    src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
 }
 
 /* Light tokens. Prism defines the base palette; these extend it with the startpage's own roles. */
 :root,
 :root[data-theme='light'] {
-    --primary: #0d1c64;
-    --secondary: #475a7f;
-    --tertiary: #5d6893; /* a touch darker than Prism's for 4.5:1 on tinted surfaces */
-    --white: #ffffff;
-    --tooltip-bg: #eaedfd;
-    --bg-surface: #fbfcff;
-    --helium-elevated: #3450d1;
+  --primary: #0d1c64;
+  --secondary: #475a7f;
+  --tertiary: #5d6893; /* a touch darker than Prism's for 4.5:1 on tinted surfaces */
+  --white: #ffffff;
+  --tooltip-bg: #eaedfd;
+  --bg-surface: #fbfcff;
+  --helium-elevated: #3450d1;
 
-    --bg-gradient-start: #f4f7ff;
-    --bg-gradient-end: #acbbff;
-    --intro-gradient-start: #e3e8ff;
-    --intro-gradient-end: #f4f7ff;
+  --bg-gradient-start: #f4f7ff;
+  --bg-gradient-end: #acbbff;
+  --intro-gradient-start: #e3e8ff;
+  --intro-gradient-end: #f4f7ff;
 
-    --sheet: #ffffff;
-    --icon-disc: #ffffff;
-    --scrim: rgb(13 28 100 / 0.2);
-    --accent-text: #3450d1;
-    --new-dot: #3450d1;
-    --segment-on: #ffffff;
-    --segment-shadow: 0 1px 3px rgb(13 28 100 / 0.1);
-    --warn-bg: rgb(180 83 9 / 0.08);
-    --warn-text: #8a3f00;
-    --warn-icon: #b45309;
-    --badge: rgb(13 28 100 / 0.85);
-    color-scheme: light;
+  --sheet: #ffffff;
+  --icon-disc: #ffffff;
+  --scrim: rgb(13 28 100 / 0.2);
+  --accent-text: #3450d1;
+  --new-dot: #3450d1;
+  --segment-on: #ffffff;
+  --segment-shadow: 0 1px 3px rgb(13 28 100 / 0.1);
+  --warn-bg: rgb(180 83 9 / 0.08);
+  --warn-text: #8a3f00;
+  --warn-icon: #b45309;
+  --badge: rgb(13 28 100 / 0.85);
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
-        --primary: #e3e6f2;
-        --secondary: #8f9bcb;
-        --tertiary: #7985b2;
-        --white: var(--primary);
-        --tooltip-bg: #1d2a5d;
-        --bg-surface: #0e1123;
-        --helium-elevated: #b3beec;
-
-        --bg-gradient-start: #151932;
-        --bg-gradient-end: #2d3c7f;
-        --intro-gradient-start: #151932;
-        --intro-gradient-end: #2d3c7f;
-
-        --sheet: #141831;
-        --icon-disc: #e3e6f2;
-        --scrim: rgb(5 7 18 / 0.6);
-        --accent-text: #9aabf5;
-        --new-dot: #9aabf5;
-        --segment-on: rgb(179 190 236 / 0.18);
-        --segment-shadow: none;
-        --warn-bg: rgb(245 165 36 / 0.1);
-        --warn-text: #f5c27a;
-        --warn-icon: #f5a524;
-        --badge: rgb(14 17 35 / 0.85);
-        color-scheme: dark;
-    }
-}
-
-:root[data-theme='dark'] {
+  :root:not([data-theme='light']) {
     --primary: #e3e6f2;
     --secondary: #8f9bcb;
     --tertiary: #7985b2;
@@ -112,163 +83,192 @@
     --warn-icon: #f5a524;
     --badge: rgb(14 17 35 / 0.85);
     color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --primary: #e3e6f2;
+  --secondary: #8f9bcb;
+  --tertiary: #7985b2;
+  --white: var(--primary);
+  --tooltip-bg: #1d2a5d;
+  --bg-surface: #0e1123;
+  --helium-elevated: #b3beec;
+
+  --bg-gradient-start: #151932;
+  --bg-gradient-end: #2d3c7f;
+  --intro-gradient-start: #151932;
+  --intro-gradient-end: #2d3c7f;
+
+  --sheet: #141831;
+  --icon-disc: #e3e6f2;
+  --scrim: rgb(5 7 18 / 0.6);
+  --accent-text: #9aabf5;
+  --new-dot: #9aabf5;
+  --segment-on: rgb(179 190 236 / 0.18);
+  --segment-shadow: none;
+  --warn-bg: rgb(245 165 36 / 0.1);
+  --warn-text: #f5c27a;
+  --warn-icon: #f5a524;
+  --badge: rgb(14 17 35 / 0.85);
+  color-scheme: dark;
 }
 
 /* Prism's shimmer tunes itself with prefers-color-scheme only; follow the chosen theme too. */
 :root[data-theme='light'] canvas.background {
-    --shimmer-alpha: 0.35;
-    --shimmer-grain-luminance: 220;
-    --shimmer-grain-contrast: 34;
-    --shimmer-grain-saturation: 8;
-    --shimmer-intro-alpha: 0.6;
-    --shimmer-speed-up-shine-boost: 0.3;
+  --shimmer-alpha: 0.35;
+  --shimmer-grain-luminance: 220;
+  --shimmer-grain-contrast: 34;
+  --shimmer-grain-saturation: 8;
+  --shimmer-intro-alpha: 0.6;
+  --shimmer-speed-up-shine-boost: 0.3;
 }
 
 :root[data-theme='dark'] canvas.background {
-    --shimmer-alpha: 0.7;
-    --shimmer-grain-luminance: 144;
-    --shimmer-grain-contrast: 64;
-    --shimmer-grain-saturation: 32;
-    --shimmer-intro-alpha: 1;
-    --shimmer-speed-up-shine-boost: 0.15;
+  --shimmer-alpha: 0.7;
+  --shimmer-grain-luminance: 144;
+  --shimmer-grain-contrast: 64;
+  --shimmer-grain-saturation: 32;
+  --shimmer-intro-alpha: 1;
+  --shimmer-speed-up-shine-boost: 0.15;
 }
 
 /* Shared, theme-independent tokens (Prism reads --font). */
 :root {
-    --font: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --divider: color-mix(in srgb, var(--helium-elevated) 12%, transparent);
-    --surface: var(--helium-elevated-7);
-    --surface-hover: var(--helium-elevated-10);
-    --page-x: clamp(24px, 5vw, 96px);
+  --font: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --divider: color-mix(in srgb, var(--helium-elevated) 12%, transparent);
+  --surface: var(--helium-elevated-7);
+  --surface-hover: var(--helium-elevated-10);
+  --page-x: clamp(24px, 5vw, 96px);
 }
 
 /* Chromium gives extension pages `body { font-family: system-ui, sans-serif; font-size: 75% }`,
    which beats Prism's body rule because Prism's styles sit in a cascade layer. Restate both here,
    unlayered, so the extension looks like the file:// page. */
 body {
-    font-family: var(--font);
-    font-size: 100%;
+  font-family: var(--font);
+  font-size: 100%;
 }
 
 /* Tailwind's design tokens, pointing at the CSS variables above so they follow the theme.
    Tailwind's default palette, type scale and breakpoints are replaced, not extended. */
 @theme inline {
-    --color-*: initial;
-    --color-primary: var(--primary);
-    --color-secondary: var(--secondary);
-    --color-tertiary: var(--tertiary);
-    --color-accent: var(--helium-blue);
-    --color-accent-text: var(--accent-text);
-    --color-surface: var(--surface);
-    --color-surface-hover: var(--surface-hover);
-    --color-skeleton: var(--helium-elevated-10);
-    --color-divider: var(--divider);
-    --color-sheet: var(--sheet);
-    --color-scrim: var(--scrim);
-    --color-icon-disc: var(--icon-disc);
-    --color-new: var(--new-dot);
-    --color-segment-on: var(--segment-on);
-    --color-warn-bg: var(--warn-bg);
-    --color-warn-text: var(--warn-text);
-    --color-warn-icon: var(--warn-icon);
+  --color-*: initial;
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-tertiary: var(--tertiary);
+  --color-accent: var(--helium-blue);
+  --color-accent-text: var(--accent-text);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-skeleton: var(--helium-elevated-10);
+  --color-divider: var(--divider);
+  --color-sheet: var(--sheet);
+  --color-scrim: var(--scrim);
+  --color-icon-disc: var(--icon-disc);
+  --color-new: var(--new-dot);
+  --color-segment-on: var(--segment-on);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-text: var(--warn-text);
+  --color-warn-icon: var(--warn-icon);
 
-    --font-*: initial;
-    --font-sans: var(--font);
-    --font-mono: var(--font);
+  --font-*: initial;
+  --font-sans: var(--font);
+  --font-mono: var(--font);
 
-    --text-*: initial;
-    --text-xs: 12px;
-    --text-sm: 13px;
-    --text-base: 14px;
-    --text-md: 15px;
-    --text-lg: 16px;
-    --text-xl: 18px;
-    --text-2xl: 28px;
-    --text-3xl: 56px;
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 28px;
+  --text-3xl: 56px;
 
-    --breakpoint-*: initial;
-    --breakpoint-md: 760px;
-    --breakpoint-sheet: 900px;
-    --breakpoint-lg: 1100px;
+  --breakpoint-*: initial;
+  --breakpoint-md: 760px;
+  --breakpoint-sheet: 900px;
+  --breakpoint-lg: 1100px;
 
-    --radius-*: initial;
-    --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 14px;
-    --radius-2xl: 20px;
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
 
-    --shadow-*: initial;
-    --shadow-pill: 0 6px 20px rgb(0 0 0 / 0.18), 0 0 0 1px var(--divider);
-    --shadow-popover: 0 10px 30px rgb(13 28 100 / 0.16), 0 0 0 1px var(--divider);
-    --shadow-sheet: 0 12px 40px rgb(13 28 100 / 0.15);
-    --shadow-segment: var(--segment-shadow);
+  --shadow-*: initial;
+  --shadow-pill: 0 6px 20px rgb(0 0 0 / 0.18), 0 0 0 1px var(--divider);
+  --shadow-popover: 0 10px 30px rgb(13 28 100 / 0.16), 0 0 0 1px var(--divider);
+  --shadow-sheet: 0 12px 40px rgb(13 28 100 / 0.15);
+  --shadow-segment: var(--segment-shadow);
 
-    --animate-fade-in: fade-in 0.15s ease-out;
-    --animate-slide-in: slide-in 0.2s ease-out;
+  --animate-fade-in: fade-in 0.15s ease-out;
+  --animate-slide-in: slide-in 0.2s ease-out;
 
-    @keyframes fade-in {
-        from {
-            opacity: 0;
-        }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
     }
+  }
 
-    @keyframes slide-in {
-        from {
-            opacity: 0;
-            translate: 24px 0;
-        }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      translate: 24px 0;
     }
+  }
 }
 
 /* Prism hides scrollbars everywhere; these fade the edge of a scroll area while there is more
    to scroll in that direction. A scroll-driven animation does it without JS, and an area that
    can't scroll has an inactive timeline, so it gets no fade at all. */
 @utility scroll-fade-x {
-    animation: scroll-fade-x linear both;
-    animation-timeline: scroll(self inline);
+  animation: scroll-fade-x linear both;
+  animation-timeline: scroll(self inline);
 }
 
 @utility scroll-fade-y {
-    animation: scroll-fade-y linear both;
-    animation-timeline: scroll(self block);
+  animation: scroll-fade-y linear both;
+  animation-timeline: scroll(self block);
 }
 
 @utility scrollbar-none {
-    scrollbar-width: none;
+  scrollbar-width: none;
 }
 
 @keyframes scroll-fade-x {
-    from,
-    95% {
-        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    }
-    to {
-        mask-image: none;
-    }
+  from,
+  95% {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  to {
+    mask-image: none;
+  }
 }
 
 @keyframes scroll-fade-y {
-    from {
-        mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
-    }
-    5%,
-    95% {
-        mask-image: linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 40px), transparent);
-    }
-    to {
-        mask-image: linear-gradient(to bottom, transparent, #000 24px);
-    }
+  from {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  }
+  5%,
+  95% {
+    mask-image: linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 40px), transparent);
+  }
+  to {
+    mask-image: linear-gradient(to bottom, transparent, #000 24px);
+  }
 }
 
 /* Prism's skeleton and shimmer handle reduced motion themselves; the page's own animations use
    motion-safe:, and transitions are switched off here. */
 @layer base {
-    @media (prefers-reduced-motion: reduce) {
-        *,
-        ::before,
-        ::after {
-            transition: none !important;
-        }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
     }
+  }
 }
