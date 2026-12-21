@@ -1,0 +1,163 @@
+/* IBM Plex Mono, Latin subset, inlined into the HTML at build time: no font request at runtime. */
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 300;
+    font-display: block;
+    src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-300-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 500;
+    font-display: block;
+    src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+/* Light tokens. Prism defines the base palette; these extend it with the startpage's own roles. */
+:root,
+:root[data-theme="light"] {
+    --primary: #0d1c64;
+    --secondary: #475a7f;
+    --tertiary: #5d6893; /* a touch darker than Prism's for 4.5:1 on tinted surfaces */
+    --white: #ffffff;
+    --tooltip-bg: #eaedfd;
+    --bg-surface: #fbfcff;
+    --helium-elevated: #3450d1;
+
+    --bg-gradient-start: #f4f7ff;
+    --bg-gradient-end: #acbbff;
+    --intro-gradient-start: #e3e8ff;
+    --intro-gradient-end: #f4f7ff;
+
+    --sheet: #ffffff;
+    --icon-disc: #ffffff;
+    --scrim: rgb(13 28 100 / 0.2);
+    --accent-text: #3450d1;
+    --new-dot: #3450d1;
+    --segment-on: #ffffff;
+    --segment-shadow: 0 1px 3px rgb(13 28 100 / 0.1);
+    --warn-bg: rgb(180 83 9 / 0.08);
+    --warn-text: #8a3f00;
+    --warn-icon: #b45309;
+    --badge: rgb(13 28 100 / 0.85);
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --primary: #e3e6f2;
+        --secondary: #8f9bcb;
+        --tertiary: #7985b2;
+        --white: var(--primary);
+        --tooltip-bg: #1d2a5d;
+        --bg-surface: #0e1123;
+        --helium-elevated: #b3beec;
+
+        --bg-gradient-start: #151932;
+        --bg-gradient-end: #2d3c7f;
+        --intro-gradient-start: #151932;
+        --intro-gradient-end: #2d3c7f;
+
+        --sheet: #141831;
+        --icon-disc: #e3e6f2;
+        --scrim: rgb(5 7 18 / 0.6);
+        --accent-text: #9aabf5;
+        --new-dot: #9aabf5;
+        --segment-on: rgb(179 190 236 / 0.18);
+        --segment-shadow: none;
+        --warn-bg: rgb(245 165 36 / 0.1);
+        --warn-text: #f5c27a;
+        --warn-icon: #f5a524;
+        --badge: rgb(14 17 35 / 0.85);
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --primary: #e3e6f2;
+    --secondary: #8f9bcb;
+    --tertiary: #7985b2;
+    --white: var(--primary);
+    --tooltip-bg: #1d2a5d;
+    --bg-surface: #0e1123;
+    --helium-elevated: #b3beec;
+
+    --bg-gradient-start: #151932;
+    --bg-gradient-end: #2d3c7f;
+    --intro-gradient-start: #151932;
+    --intro-gradient-end: #2d3c7f;
+
+    --sheet: #141831;
+    --icon-disc: #e3e6f2;
+    --scrim: rgb(5 7 18 / 0.6);
+    --accent-text: #9aabf5;
+    --new-dot: #9aabf5;
+    --segment-on: rgb(179 190 236 / 0.18);
+    --segment-shadow: none;
+    --warn-bg: rgb(245 165 36 / 0.1);
+    --warn-text: #f5c27a;
+    --warn-icon: #f5a524;
+    --badge: rgb(14 17 35 / 0.85);
+    color-scheme: dark;
+}
+
+/* Prism's shimmer tunes itself with prefers-color-scheme only; follow the chosen theme too. */
+:root[data-theme="light"] canvas.background {
+    --shimmer-alpha: 0.35;
+    --shimmer-grain-luminance: 220;
+    --shimmer-grain-contrast: 34;
+    --shimmer-grain-saturation: 8;
+    --shimmer-intro-alpha: 0.6;
+    --shimmer-speed-up-shine-boost: 0.3;
+}
+
+:root[data-theme="dark"] canvas.background {
+    --shimmer-alpha: 0.7;
+    --shimmer-grain-luminance: 144;
+    --shimmer-grain-contrast: 64;
+    --shimmer-grain-saturation: 32;
+    --shimmer-intro-alpha: 1;
+    --shimmer-speed-up-shine-boost: 0.15;
+}
+
+:root {
+    --font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --divider: color-mix(in srgb, var(--helium-elevated) 12%, transparent);
+    --surface: var(--helium-elevated-7);
+    --surface-hover: var(--helium-elevated-10);
+    --page-x: clamp(24px, 5vw, 96px);
+    letter-spacing: 0;
+}
+
+body {
+    min-height: 100vh;
+}
+
+/* Prism styles every <a> and <p> as 16px secondary text; the page sets its own sizes. */
+a {
+    text-decoration: none;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
