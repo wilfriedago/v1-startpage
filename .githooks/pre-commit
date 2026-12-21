@@ -1,0 +1,2 @@
+# Format and lint the staged files (fixes are re-staged); rules are in the `staged` block of vite.config.ts.
+vp staged

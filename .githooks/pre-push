@@ -1,0 +1,5 @@
+# Nothing leaves this machine unless the whole project checks, tests and builds, for both targets.
+vp run check
+vp run test
+vp run build
+vp run build:extension

@@ -1,0 +1,2 @@
+# Every commit message must follow Conventional Commits (the "commitlint" key in package.json).
+vp exec commitlint --edit "$1"

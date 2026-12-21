@@ -1,0 +1,6 @@
+{
+  // svelte-check only. TypeScript 7 reads .svelte files through a content mapper, which runs code
+  // from node_modules; tsconfig.json leaves it out so vp check / vp lint (tsrs) keep working unchanged.
+  "extends": "./tsconfig.json",
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }]
+}

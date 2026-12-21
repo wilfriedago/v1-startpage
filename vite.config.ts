@@ -39,6 +39,7 @@ export default defineConfig({
   resolve: {
     alias: [{ find: /^prism\/(.+)$/, replacement: `${prismComponents}$1.svelte` }]
   },
+
   build: {
     target: 'es2022',
     modulePreload: false,
@@ -121,6 +122,9 @@ export default defineConfig({
     arrowParens: 'always',
     bracketSpacing: true,
     endOfLine: 'lf',
+    sortPackageJson: {
+      sortScripts: true
+    },
     svelte: {
       indentScriptAndStyle: true,
       sortOrder: 'options-scripts-markup-styles'
@@ -149,6 +153,11 @@ export default defineConfig({
   },
 
   // `vp test` (Vitest). Pure logic lives in src/lib; DOMParser-based feed parsing needs a DOM.
+  // `vp staged`, run by the pre-commit hook (.githooks/pre-commit) on the staged files only.
+  staged: {
+    '*': 'vp check --fix'
+  },
+
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'happy-dom'

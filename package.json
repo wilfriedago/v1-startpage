@@ -4,25 +4,29 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
     "build": "vp build",
     "build:extension": "vp build --mode extension",
-    "preview": "vp preview",
+    "check": "vp check && svelte-check --tsconfig ./tsconfig.svelte.json",
+    "check:fix": "vp check --fix && svelte-check --tsconfig ./tsconfig.svelte.json",
     "deploy:local": "vp build && cp dist/index.html /tmp/startpage.html",
-    "check": "vp check && svelte-check --tsconfig ./tsconfig.json",
-    "check:fix": "vp check --fix && svelte-check --tsconfig ./tsconfig.json",
-    "lint": "vp lint",
-    "lint:fix": "vp lint --fix",
+    "dev": "vp dev",
     "fmt": "vp fmt",
     "fmt:fix": "vp fmt --write",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "prepare": "vp config --no-agent --hooks-dir .githooks",
+    "preview": "vp preview",
     "test": "vp test"
   },
   "dependencies": {
     "suncalc": "^2.1.4"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@imput/helium-prism": "^0.2.0",
+    "@sveltejs/ts-content-mapper": "^0.2.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
@@ -32,9 +36,14 @@
     "svelte": "^5.62.0",
     "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
     "vite-plugin-singlefile": "^2.3.4",
     "vite-plus": "^1.11.1"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
   }
 }
