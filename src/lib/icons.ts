@@ -26,8 +26,8 @@ import {
     TriangleAlert,
     WifiOff,
     X,
-    type IconNode,
-} from "lucide";
+    type IconNode
+} from 'lucide'
 
 const nodes = {
     check: Check,
@@ -54,25 +54,25 @@ const nodes = {
     sunset: Sunset,
     warning: TriangleAlert,
     offline: WifiOff,
-    x: X,
-} satisfies Record<string, IconNode>;
+    x: X
+} satisfies Record<string, IconNode>
 
-export type IconName = keyof typeof nodes;
+export type IconName = keyof typeof nodes
 
-const cache = new Map<IconName, string>();
+const cache = new Map<IconName, string>()
 
 export function iconMarkup(name: IconName): string {
-    let markup = cache.get(name);
+    let markup = cache.get(name)
     if (!markup) {
         markup = nodes[name]
             .map(([tag, attrs]) => {
                 const a = Object.entries(attrs)
                     .map(([k, v]) => `${k}="${v}"`)
-                    .join(" ");
-                return `<${tag} ${a}/>`;
+                    .join(' ')
+                return `<${tag} ${a}/>`
             })
-            .join("");
-        cache.set(name, markup);
+            .join('')
+        cache.set(name, markup)
     }
-    return markup;
+    return markup
 }

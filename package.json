@@ -1,27 +1,34 @@
 {
   "name": "startpage",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json"
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "check": "vp check && svelte-check --tsconfig ./tsconfig.json",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "fmt": "vp fmt",
+    "fmt:fix": "vp fmt --write",
+    "test": "vp test"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@imput/helium-prism": "^0.2.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@types/node": "^26.6.12",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^26.6.12",
+    "happy-dom": "^21.0.4",
     "lucide": "^1.94.0",
     "svelte": "^5.62.0",
     "svelte-check": "^4.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^8.4.4",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vite-plus": "^1.11.1"
   }
 }

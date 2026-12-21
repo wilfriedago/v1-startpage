@@ -1,0 +1,5 @@
+# Vite+ ships its own Vite build; alias every `vite` (including plugins' peer deps) to it and pin
+# Vitest to the version vp bundles. Versions from `vp toolchain vite-plus-core` / `vp toolchain vitest`.
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vitest@*: 5.1.2

@@ -1,5 +1,5 @@
 <script lang="ts">
-    let { title, meta = "", id }: { title: string; meta?: string; id: string } = $props();
+    let { title, meta = '', id }: { title: string; meta?: string; id: string } = $props()
 </script>
 
 <header class="flex items-end justify-between gap-4 border-b border-divider pb-3">

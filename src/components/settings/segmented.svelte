@@ -2,8 +2,8 @@
     let {
         options,
         value = $bindable(),
-        label,
-    }: { options: { value: T; label: string }[]; value: T; label: string } = $props();
+        label
+    }: { options: { value: T; label: string }[]; value: T; label: string } = $props()
 </script>
 
 <div class="inline-flex shrink-0 gap-0.5 rounded-full bg-surface p-0.75" role="radiogroup" aria-label={label}>
@@ -11,8 +11,8 @@
         <button
             type="button"
             class={[
-                "transparent px-3.5 py-0 text-sm [--size:30px]",
-                value === o.value ? "bg-segment-on text-primary shadow-segment" : "text-secondary",
+                'transparent px-3.5 py-0 text-sm [--size:30px]',
+                value === o.value ? 'bg-segment-on text-primary shadow-segment' : 'text-secondary'
             ]}
             role="radio"
             aria-checked={value === o.value}

@@ -1,38 +1,39 @@
 <script lang="ts">
-    import Button from "prism/Button";
-    import Input from "prism/Input";
-    import Spinner from "prism/Spinner";
-    import type { IconName } from "../../lib/icons";
-    import Icon from "../icon.svelte";
+    import Button from 'prism/Button'
+    import Input from 'prism/Input'
+    import Spinner from 'prism/Spinner'
+
+    import type { IconName } from '../../lib/icons'
+    import Icon from '../icon.svelte'
 
     type Props = {
-        id: string;
-        label: string;
-        placeholder: string;
-        icon: IconName;
+        id: string
+        label: string
+        placeholder: string
+        icon: IconName
         /** Resolve the input into something to add; throw an Error with a readable message to reject. */
-        submit: (value: string) => Promise<void> | void;
-        input?: HTMLInputElement;
-    };
-    let { id, label, placeholder, icon, submit, input = $bindable() }: Props = $props();
+        submit: (value: string) => Promise<void> | void
+        input?: HTMLInputElement
+    }
+    let { id, label, placeholder, icon, submit, input = $bindable() }: Props = $props()
 
-    let value = $state("");
-    let pending = $state(false);
-    let error = $state("");
+    let value = $state('')
+    let pending = $state(false)
+    let error = $state('')
 
     async function onsubmit(e: SubmitEvent) {
-        e.preventDefault();
-        const v = value.trim();
-        if (!v || pending) return;
-        pending = true;
-        error = "";
+        e.preventDefault()
+        const v = value.trim()
+        if (!v || pending) return
+        pending = true
+        error = ''
         try {
-            await submit(v);
-            value = "";
+            await submit(v)
+            value = ''
         } catch (err) {
-            error = err instanceof Error ? err.message : "Couldn't add that";
+            error = err instanceof Error ? err.message : "Couldn't add that"
         } finally {
-            pending = false;
+            pending = false
         }
     }
 </script>
@@ -50,11 +51,16 @@
         aria-describedby={error ? `${id}-error` : undefined}
         bind:value
         bind:input
-        oninput={() => (error = "")}
+        oninput={() => (error = '')}
     >
         {#snippet leading()}<Icon name={icon} size={16} />{/snippet}
     </Input>
-    <Button class="min-w-16 shrink-0 justify-center text-base" primary type="submit" disabled={!value.trim() || pending}>
+    <Button
+        class="min-w-16 shrink-0 justify-center text-base"
+        primary
+        type="submit"
+        disabled={!value.trim() || pending}
+    >
         {#if pending}<Spinner size={16} />{:else}Add{/if}
     </Button>
 </form>

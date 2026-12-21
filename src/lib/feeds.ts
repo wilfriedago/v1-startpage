@@ -1,83 +1,94 @@
-import { getText, parseXML, toURL } from "./net";
-import type { Channel, Feed } from "./settings.svelte";
+import { getText, parseXML, toURL } from './net'
+import type { Channel, Feed } from './settings.svelte'
 
-export type NewsItem = { title: string; link: string; source: string; ts: number };
-export type NewsData = { items: NewsItem[]; failed: string[] };
+export type NewsItem = { title: string; link: string; source: string; ts: number }
+export type NewsData = { items: NewsItem[]; failed: string[] }
 
-export type VideoItem = { id: string; title: string; channel: string; ts: number };
-export type VideoData = { items: VideoItem[]; failed: string[] };
+export type VideoItem = { id: string; title: string; channel: string; ts: number }
+export type VideoData = { items: VideoItem[]; failed: string[] }
 
-const KEEP = 30; // cache more than is shown, so changing the count never needs a refetch
+const KEEP = 30 // cache more than is shown, so changing the count never needs a refetch
 
-const text = (el: Element | null | undefined) => el?.textContent?.trim() ?? "";
-const first = (root: Element | Document, tag: string) => root.getElementsByTagName(tag)[0] as Element | undefined;
+const text = (el: Element | null | undefined) => el?.textContent?.trim() ?? ''
+const first = (root: Element | Document, tag: string) => root.getElementsByTagName(tag)[0] as Element | undefined
 
 // Some feeds double-encode entities in titles ("&amp;#8217;").
 function decode(s: string): string {
-    if (!s.includes("&")) return s;
-    return new DOMParser().parseFromString(s, "text/html").documentElement.textContent ?? s;
+    if (!s.includes('&')) return s
+    return new DOMParser().parseFromString(s, 'text/html').documentElement.textContent ?? s
 }
 
-type ParsedFeed = { title: string; items: { title: string; link: string; ts: number }[] };
+type ParsedFeed = { title: string; items: { title: string; link: string; ts: number }[] }
 
 export function parseFeed(xml: string): ParsedFeed {
-    const doc = parseXML(xml);
-    const root = doc.documentElement.localName;
-    const atom = root === "feed";
-    if (!atom && root !== "rss" && root !== "RDF") throw new Error("Not a feed");
-    const list = [...doc.getElementsByTagName(atom ? "entry" : "item")];
-    const channel = atom ? doc.documentElement : (first(doc, "channel") ?? doc.documentElement);
+    const doc = parseXML(xml)
+    const root = doc.documentElement.localName
+    const atom = root === 'feed'
+    if (!atom && root !== 'rss' && root !== 'RDF') throw new Error('Not a feed')
+    const list = [...doc.getElementsByTagName(atom ? 'entry' : 'item')]
+    const channel = atom ? doc.documentElement : (first(doc, 'channel') ?? doc.documentElement)
 
     const items = list.map((el) => {
-        let link = "";
+        let link = ''
         if (atom) {
-            const links = [...el.getElementsByTagName("link")];
-            link = (links.find((l) => (l.getAttribute("rel") ?? "alternate") === "alternate") ?? links[0])?.getAttribute("href") ?? "";
+            const links = [...el.getElementsByTagName('link')]
+            link =
+                (links.find((l) => (l.getAttribute('rel') ?? 'alternate') === 'alternate') ?? links[0])?.getAttribute(
+                    'href'
+                ) ?? ''
         } else {
-            link = text(first(el, "link")) || text(first(el, "guid"));
+            link = text(first(el, 'link')) || text(first(el, 'guid'))
         }
         const date =
-            text(first(el, atom ? "published" : "pubDate")) ||
-            text(first(el, "updated")) ||
-            text(first(el, "dc:date"));
-        return { title: decode(text(first(el, "title"))), link, ts: Date.parse(date) || 0 };
-    });
-    return { title: decode(text(first(channel, "title"))), items: items.filter((i) => i.title && i.link) };
+            text(first(el, atom ? 'published' : 'pubDate')) || text(first(el, 'updated')) || text(first(el, 'dc:date'))
+        return { title: decode(text(first(el, 'title'))), link, ts: Date.parse(date) || 0 }
+    })
+    return { title: decode(text(first(channel, 'title'))), items: items.filter((i) => i.title && i.link) }
 }
 
 /**
  * Newest first, at most `perSource` items from one source before others get a turn, and no
  * duplicates (the same story is often in two feeds).
  */
-function interleave<T extends { ts: number }>(
+export function interleave<T extends { ts: number }>(
     items: T[],
     key: (i: T) => string,
     id: (i: T) => string,
-    perSource: number,
+    perSource: number
 ): T[] {
-    const sorted = [...items].sort((a, b) => b.ts - a.ts);
-    const taken = new Map<string, number>();
-    const seen = new Set<string>();
-    const head: T[] = [];
-    const tail: T[] = [];
+    const sorted = items.toSorted((a, b) => b.ts - a.ts)
+    const taken = new Map<string, number>()
+    const seen = new Set<string>()
+    const head: T[] = []
+    const tail: T[] = []
     for (const it of sorted) {
-        if (seen.has(id(it))) continue;
-        seen.add(id(it));
-        const n = taken.get(key(it)) ?? 0;
-        (n < perSource ? head : tail).push(it);
-        taken.set(key(it), n + 1);
+        if (seen.has(id(it))) continue
+        seen.add(id(it))
+        const n = taken.get(key(it)) ?? 0
+        ;(n < perSource ? head : tail).push(it)
+        taken.set(key(it), n + 1)
     }
-    return [...head, ...tail];
+    return [...head, ...tail]
 }
 
 export async function fetchNews(feeds: Feed[], proxy: string, signal: AbortSignal): Promise<NewsData> {
     const results = await Promise.allSettled(
-        feeds.map(async (f) => parseFeed(await getText(f.url, proxy, signal)).items.map((i) => ({ ...i, source: f.name }))),
-    );
-    const failed = feeds.filter((_, i) => results[i].status === "rejected").map((f) => f.name);
-    if (feeds.length && failed.length === feeds.length) throw new Error("No feed could be reached");
-    const items = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
-    return { items: interleave(items, (i) => i.source, (i) => i.link, 2).slice(0, KEEP), failed };
+        feeds.map(async (f) =>
+            parseFeed(await getText(f.url, proxy, signal)).items.map((i) => ({ ...i, source: f.name }))
+        )
+    )
+    const failed = feeds.filter((_, i) => results[i].status === 'rejected').map((f) => f.name)
+    if (feeds.length && failed.length === feeds.length) throw new Error('No feed could be reached')
+    const items = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+    return {
+        items: interleave(
+            items,
+            (i) => i.source,
+            (i) => i.link,
+            2
+        ).slice(0, KEEP),
+        failed
+    }
 }
 
 /**
@@ -85,73 +96,82 @@ export async function fetchNews(feeds: Feed[], proxy: string, signal: AbortSigna
  * page's <link rel="alternate" type="application/rss+xml"> declaration.
  */
 export async function discoverFeed(input: string, proxy: string, signal?: AbortSignal): Promise<Feed> {
-    const url = toURL(input);
-    if (!url) throw new Error("That doesn't look like a link");
-    const body = await getText(url.href, proxy, signal);
+    const url = toURL(input)
+    if (!url) throw new Error("That doesn't look like a link")
+    const body = await getText(url.href, proxy, signal)
     try {
-        const feed = parseFeed(body);
-        return { url: url.href, name: feed.title || url.hostname.replace(/^www\./, "") };
+        const feed = parseFeed(body)
+        return { url: url.href, name: feed.title || url.hostname.replace(/^www\./, '') }
     } catch {
-        const html = new DOMParser().parseFromString(body, "text/html");
+        const html = new DOMParser().parseFromString(body, 'text/html')
         const link = html.querySelector<HTMLLinkElement>(
-            'link[rel="alternate"][type="application/rss+xml"], link[rel="alternate"][type="application/atom+xml"]',
-        );
-        const href = link?.getAttribute("href");
-        if (!href) throw new Error("No feed found on that page");
-        const feedUrl = new URL(href, url).href;
-        const feed = parseFeed(await getText(feedUrl, proxy, signal));
-        return { url: feedUrl, name: feed.title || html.title || url.hostname };
+            'link[rel="alternate"][type="application/rss+xml"], link[rel="alternate"][type="application/atom+xml"]'
+        )
+        const href = link?.getAttribute('href')
+        if (!href) throw new Error('No feed found on that page')
+        const feedUrl = new URL(href, url).href
+        const feed = parseFeed(await getText(feedUrl, proxy, signal))
+        return { url: feedUrl, name: feed.title || html.title || url.hostname }
     }
 }
 
 // --- YouTube ------------------------------------------------------------------------------
 
-const CHANNEL_ID = /UC[\w-]{22}/;
+const CHANNEL_ID = /UC[\w-]{22}/
 
 /** Accepts a channel ID, a channel URL, an @handle or a handle URL. */
 export async function resolveChannel(input: string, proxy: string, signal?: AbortSignal): Promise<Channel> {
-    const s = input.trim();
-    let id = /(?:^|\/channel\/)(UC[\w-]{22})(?:$|[/?#])/.exec(s)?.[1];
+    const s = input.trim()
+    let id = /(?:^|\/channel\/)(UC[\w-]{22})(?:$|[/?#])/.exec(s)?.[1]
     if (!id) {
-        const handle = /@[\w.-]+/.exec(s)?.[0];
-        if (!handle) throw new Error("Use an @handle, a channel link or a channel ID");
+        const handle = /@[\w.-]+/.exec(s)?.[0]
+        if (!handle) throw new Error('Use an @handle, a channel link or a channel ID')
         // The page is ~2 MB and slow through a public proxy; the ID shows up about 40% in, so
         // stream it and stop there.
         const page = await getText(`https://www.youtube.com/${handle}`, proxy, {
             signal,
             timeout: 45_000,
-            until: /"externalId":"UC[\w-]{22}"|rel="canonical" href="[^"]*\/channel\/UC[\w-]{22}"/,
-        });
+            until: /"externalId":"UC[\w-]{22}"|rel="canonical" href="[^"]*\/channel\/UC[\w-]{22}"/
+        })
         id =
             /"externalId":"(UC[\w-]{22})"/.exec(page)?.[1] ??
             /rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/.exec(page)?.[1] ??
-            CHANNEL_ID.exec(page)?.[0];
-        if (!id) throw new Error("Couldn't look up that handle. Paste the channel link (youtube.com/channel/UC…) instead");
+            CHANNEL_ID.exec(page)?.[0]
+        if (!id)
+            throw new Error("Couldn't look up that handle. Paste the channel link (youtube.com/channel/UC…) instead")
     }
-    const feed = parseXML(await getText(channelFeed(id), proxy, signal));
-    const name = text(first(first(feed, "author") ?? feed.documentElement, "name")) || text(first(feed, "title"));
-    return { id, name: name || id };
+    const feed = parseXML(await getText(channelFeed(id), proxy, signal))
+    const name = text(first(first(feed, 'author') ?? feed.documentElement, 'name')) || text(first(feed, 'title'))
+    return { id, name: name || id }
 }
 
-const channelFeed = (id: string) => `https://www.youtube.com/feeds/videos.xml?channel_id=${id}`;
+const channelFeed = (id: string) => `https://www.youtube.com/feeds/videos.xml?channel_id=${id}`
 
 export async function fetchVideos(channels: Channel[], proxy: string, signal: AbortSignal): Promise<VideoData> {
     const results = await Promise.allSettled(
         channels.map(async (c) => {
-            const doc = parseXML(await getText(channelFeed(c.id), proxy, signal));
-            return [...doc.getElementsByTagName("entry")].map((e) => ({
-                id: text(first(e, "yt:videoId")),
-                title: decode(text(first(e, "title"))),
+            const doc = parseXML(await getText(channelFeed(c.id), proxy, signal))
+            return [...doc.getElementsByTagName('entry')].map((e) => ({
+                id: text(first(e, 'yt:videoId')),
+                title: decode(text(first(e, 'title'))),
                 channel: c.name,
-                ts: Date.parse(text(first(e, "published"))) || 0,
-            }));
-        }),
-    );
-    const failed = channels.filter((_, i) => results[i].status === "rejected").map((c) => c.name);
-    if (channels.length && failed.length === channels.length) throw new Error("No channel could be reached");
-    const items = results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).filter((v) => v.id);
-    return { items: interleave(items, (v) => v.channel, (v) => v.id, 2).slice(0, KEEP), failed };
+                ts: Date.parse(text(first(e, 'published'))) || 0
+            }))
+        })
+    )
+    const failed = channels.filter((_, i) => results[i].status === 'rejected').map((c) => c.name)
+    if (channels.length && failed.length === channels.length) throw new Error('No channel could be reached')
+    const items = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).filter((v) => v.id)
+    return {
+        items: interleave(
+            items,
+            (v) => v.channel,
+            (v) => v.id,
+            2
+        ).slice(0, KEEP),
+        failed
+    }
 }
 
-export const thumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
-export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+export const thumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
+export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`

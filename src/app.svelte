@@ -1,138 +1,140 @@
 <script lang="ts">
-    import Button from "prism/Button";
-    import GradientShimmer from "prism/GradientShimmer";
-    import { onMount } from "svelte";
-    import Clock from "./components/clock.svelte";
-    import Icon from "./components/icon.svelte";
-    import News from "./components/news.svelte";
-    import Settings from "./components/settings.svelte";
-    import Shortcuts from "./components/shortcuts.svelte";
-    import StatusPill from "./components/status-pill.svelte";
-    import Videos from "./components/videos.svelte";
-    import Weather from "./components/weather.svelte";
-    import { clock, startClock, trackSeen } from "./lib/clock.svelte";
-    import { fetchNews, fetchVideos } from "./lib/feeds";
-    import { resource } from "./lib/resource.svelte";
-    import { persistSettings, settings, weatherCity, type FocusTarget } from "./lib/settings.svelte";
-    import { clearCache } from "./lib/storage";
-    import { fetchWeather, searchPlaces } from "./lib/weather";
+    import { onMount } from 'svelte'
 
-    const MIN = 60_000;
+    import Button from 'prism/Button'
+    import GradientShimmer from 'prism/GradientShimmer'
+
+    import Clock from './components/clock.svelte'
+    import Icon from './components/icon.svelte'
+    import News from './components/news.svelte'
+    import Settings from './components/settings.svelte'
+    import Shortcuts from './components/shortcuts.svelte'
+    import StatusPill from './components/status-pill.svelte'
+    import Videos from './components/videos.svelte'
+    import Weather from './components/weather.svelte'
+    import { clock, startClock, trackSeen } from './lib/clock.svelte'
+    import { fetchNews, fetchVideos } from './lib/feeds'
+    import { resource } from './lib/resource.svelte'
+    import { persistSettings, settings, weatherCity, type FocusTarget } from './lib/settings.svelte'
+    import { clearCache } from './lib/storage'
+    import { fetchWeather, searchPlaces } from './lib/weather'
+
+    const MIN = 60_000
 
     // --- Data: cached in localStorage, fetched lazily after first paint ----------------------
 
-    const weather = resource("weather", {
+    const weather = resource('weather', {
         ttl: 20 * MIN,
         sig: () => {
-            if (!settings.show.weather) return null;
-            const c = weatherCity();
-            return c.lat == null || c.lon == null ? null : `${c.lat.toFixed(3)},${c.lon.toFixed(3)},${settings.units}`;
+            if (!settings.show.weather) return null
+            const c = weatherCity()
+            return c.lat == null || c.lon == null ? null : `${c.lat.toFixed(3)},${c.lon.toFixed(3)},${settings.units}`
         },
-        load: (signal) => fetchWeather(weatherCity(), settings.units, signal),
-    });
+        load: (signal) => fetchWeather(weatherCity(), settings.units, signal)
+    })
 
-    const news = resource("news", {
+    const news = resource('news', {
         ttl: 10 * MIN,
         sig: () =>
             settings.show.news && settings.feeds.length
-                ? `${settings.proxy}|${settings.feeds.map((f) => `${f.name}@${f.url}`).join("|")}`
+                ? `${settings.proxy}|${settings.feeds.map((f) => `${f.name}@${f.url}`).join('|')}`
                 : null,
-        load: (signal) => fetchNews($state.snapshot(settings.feeds), settings.proxy, signal),
-    });
+        load: (signal) => fetchNews($state.snapshot(settings.feeds), settings.proxy, signal)
+    })
 
-    const videos = resource("videos", {
+    const videos = resource('videos', {
         ttl: 30 * MIN,
         sig: () =>
             settings.show.videos && settings.channels.length
-                ? `${settings.proxy}|${settings.channels.map((c) => `${c.name}@${c.id}`).join("|")}`
+                ? `${settings.proxy}|${settings.channels.map((c) => `${c.name}@${c.id}`).join('|')}`
                 : null,
-        load: (signal) => fetchVideos($state.snapshot(settings.channels), settings.proxy, signal),
-    });
+        load: (signal) => fetchVideos($state.snapshot(settings.channels), settings.proxy, signal)
+    })
 
-    const all = [weather, news, videos];
-    const refreshAll = (force = false) => all.forEach((r) => r.refresh(force));
+    const all = [weather, news, videos]
+    const refreshAll = (force = false) => all.forEach((r) => r.refresh(force))
 
     // --- Side effects -------------------------------------------------------------------------
 
-    $effect(() => persistSettings());
+    $effect(() => persistSettings())
 
     $effect(() => {
-        const root = document.documentElement;
-        if (settings.theme === "system") delete root.dataset.theme;
-        else root.dataset.theme = settings.theme;
-    });
+        const root = document.documentElement
+        if (settings.theme === 'system') delete root.dataset.theme
+        else root.dataset.theme = settings.theme
+    })
 
-    $effect(() => startClock(settings.seconds));
+    $effect(() => startClock(settings.seconds))
 
     // The default home city comes from the browser's time zone and has no coordinates yet.
     $effect(() => {
-        const home = settings.home;
-        if (home.lat != null) return;
-        const ctrl = new AbortController();
+        const home = settings.home
+        if (home.lat != null) return
+        const ctrl = new AbortController()
         searchPlaces(home.name, ctrl.signal)
             .then((places) => {
-                const match = places.find((p) => p.tz === home.tz) ?? places[0];
+                const match = places.find((p) => p.tz === home.tz) ?? places[0]
                 if (match && settings.home.lat == null && settings.home.tz === home.tz) {
-                    settings.home = { ...settings.home, lat: match.lat, lon: match.lon, country: match.country };
+                    settings.home = { ...settings.home, lat: match.lat, lon: match.lon, country: match.country }
                 }
             })
-            .catch(() => {});
-        return () => ctrl.abort();
-    });
+            .catch(() => {})
+        return () => ctrl.abort()
+    })
 
-    let online = $state(navigator.onLine);
+    let online = $state(navigator.onLine)
 
     // The WebGL shimmer is decoration: start it once the first frame is on screen so it never
     // holds up the clock (it fades in by itself).
-    let shimmer = $state(false);
+    let shimmer = $state(false)
     onMount(() => {
-        const id = requestAnimationFrame(() => setTimeout(() => (shimmer = true)));
-        return () => cancelAnimationFrame(id);
-    });
+        const id = requestAnimationFrame(() => setTimeout(() => (shimmer = true)))
+        return () => cancelAnimationFrame(id)
+    })
 
     onMount(() => {
-        const stopSeen = trackSeen();
+        const stopSeen = trackSeen()
         const onOnline = () => {
-            online = true;
-            refreshAll(true);
-        };
-        const onOffline = () => (online = false);
-        const onVisible = () => document.visibilityState === "visible" && refreshAll();
-        window.addEventListener("online", onOnline);
-        window.addEventListener("offline", onOffline);
-        document.addEventListener("visibilitychange", onVisible);
-        const interval = setInterval(() => refreshAll(), MIN);
+            online = true
+            refreshAll(true)
+        }
+        const onOffline = () => (online = false)
+        const onVisible = () => document.visibilityState === 'visible' && refreshAll()
+        window.addEventListener('online', onOnline)
+        window.addEventListener('offline', onOffline)
+        document.addEventListener('visibilitychange', onVisible)
+        const interval = setInterval(() => refreshAll(), MIN)
         return () => {
-            stopSeen();
-            window.removeEventListener("online", onOnline);
-            window.removeEventListener("offline", onOffline);
-            document.removeEventListener("visibilitychange", onVisible);
-            clearInterval(interval);
-        };
-    });
+            stopSeen()
+            window.removeEventListener('online', onOnline)
+            window.removeEventListener('offline', onOffline)
+            document.removeEventListener('visibilitychange', onVisible)
+            clearInterval(interval)
+        }
+    })
 
     // Show the status pill only when something on screen is older than it should be.
-    const failing = $derived(all.filter((r) => r.error && r.data));
-    const showStatus = $derived(failing.length > 0 || (!online && all.some((r) => r.data)));
-    const savedAt = $derived(Math.min(...(failing.length ? failing : all.filter((r) => r.data)).map((r) => r.at)));
+    const failing = $derived(all.filter((r) => r.error && r.data))
+    const showStatus = $derived(failing.length > 0 || (!online && all.some((r) => r.data)))
+    const savedAt = $derived(Math.min(...(failing.length ? failing : all.filter((r) => r.data)).map((r) => r.at)))
 
     // --- Settings sheet -----------------------------------------------------------------------
 
-    let settingsOpen = $state(false);
-    let settingsFocus = $state<FocusTarget>(null);
-    let settingsButton = $state<HTMLElement>();
+    let settingsOpen = $state(false)
+    let settingsFocus = $state<FocusTarget>(null)
+    let settingsButton = $state<HTMLElement>()
 
     function openSettings(focus: FocusTarget = null) {
-        settingsFocus = focus;
-        settingsOpen = true;
+        settingsFocus = focus
+        settingsOpen = true
     }
 
     function closeSettings() {
-        settingsOpen = false;
-        settingsButton?.querySelector("button")?.focus();
+        settingsOpen = false
+        settingsButton?.querySelector('button')?.focus()
     }
 
-    const both = $derived(settings.show.news && settings.show.videos);
+    const both = $derived(settings.show.news && settings.show.videos)
 </script>
 
 {#if shimmer}
@@ -156,8 +158,8 @@
 
     <section
         class={[
-            "grid shrink-0 grid-cols-1 pt-4 md:pt-5 lg:gap-14 lg:pt-2",
-            settings.show.weather && "lg:grid-cols-[minmax(0,1fr)_clamp(360px,30vw,440px)]",
+            'grid shrink-0 grid-cols-1 pt-4 md:pt-5 lg:gap-14 lg:pt-2',
+            settings.show.weather && 'lg:grid-cols-[minmax(0,1fr)_clamp(360px,30vw,440px)]'
         ]}
         aria-label="Time and weather"
     >
@@ -170,7 +172,9 @@
             showClocks={settings.show.clocks}
         />
         {#if settings.show.weather}
-            <div class="mt-7 grid border-t border-divider pt-6 md:pt-7 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <div
+                class="mt-7 grid border-t border-divider pt-6 md:pt-7 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
+            >
                 <Weather res={weather} city={weatherCity()} hour12={settings.hour12} />
             </div>
         {/if}
@@ -178,15 +182,15 @@
 
     {#if settings.show.shortcuts}
         <div class="mt-7 shrink-0 border-y border-divider py-3.5 md:mt-8 md:py-4 lg:mt-10">
-            <Shortcuts items={settings.shortcuts} onadd={() => openSettings("shortcuts")} />
+            <Shortcuts items={settings.shortcuts} onadd={() => openSettings('shortcuts')} />
         </div>
     {/if}
 
     {#if settings.show.news || settings.show.videos}
         <div
             class={[
-                "grid grid-cols-1 gap-11 pt-11 md:min-h-72 md:flex-1 md:grid-rows-[minmax(0,1fr)] md:gap-10 md:pt-9 lg:gap-16",
-                both ? "md:grid-cols-2" : "md:max-w-180",
+                'grid grid-cols-1 gap-11 pt-11 md:min-h-72 md:flex-1 md:grid-rows-[minmax(0,1fr)] md:gap-10 md:pt-9 lg:gap-16',
+                both ? 'md:grid-cols-2' : 'md:max-w-180'
             ]}
         >
             {#if settings.show.news}
@@ -196,7 +200,7 @@
                     count={settings.counts.news}
                     now={clock.now}
                     hour12={settings.hour12}
-                    onadd={() => openSettings("feeds")}
+                    onadd={() => openSettings('feeds')}
                 />
             {/if}
             {#if settings.show.videos}
@@ -206,7 +210,7 @@
                     count={settings.counts.videos}
                     now={clock.now}
                     hour12={settings.hour12}
-                    onadd={() => openSettings("channels")}
+                    onadd={() => openSettings('channels')}
                 />
             {/if}
         </div>
@@ -228,8 +232,8 @@
         focus={settingsFocus}
         onclose={closeSettings}
         onclearcache={() => {
-            clearCache();
-            refreshAll(true);
+            clearCache()
+            refreshAll(true)
         }}
     />
 {/if}

@@ -1,17 +1,18 @@
 <script lang="ts">
-    import Skeleton from "prism/Skeleton";
-    import type { Resource } from "../lib/resource.svelte";
-    import type { City } from "../lib/settings.svelte";
-    import { hhmm } from "../lib/time";
-    import { weatherIcon, weatherLabel, weekday, type Weather } from "../lib/weather";
-    import Icon from "./icon.svelte";
+    import Skeleton from 'prism/Skeleton'
 
-    let { res, city, hour12 }: { res: Resource<Weather>; city: City; hour12: boolean } = $props();
+    import type { Resource } from '../lib/resource.svelte'
+    import type { City } from '../lib/settings.svelte'
+    import { hhmm } from '../lib/time'
+    import { weatherIcon, weatherLabel, weekday, type Weather } from '../lib/weather'
+    import Icon from './icon.svelte'
 
-    const w = $derived(res.data);
+    let { res, city, hour12 }: { res: Resource<Weather>; city: City; hour12: boolean } = $props()
+
+    const w = $derived(res.data)
     const status = $derived(
-        res.loading && !w ? "Updating…" : w ? `${res.error ? "Saved" : "Updated"} ${hhmm(res.at, hour12)}` : "",
-    );
+        res.loading && !w ? 'Updating…' : w ? `${res.error ? 'Saved' : 'Updated'} ${hhmm(res.at, hour12)}` : ''
+    )
 </script>
 
 <!-- A column beside the clock on wide windows; between 760 and 1100px a band under the clocks with
@@ -40,7 +41,10 @@
         </div>
         <p class="text-xs font-normal text-secondary md:max-lg:[grid-area:note]">{w.note}</p>
         {#if w.alert}
-            <div class="flex gap-2.5 rounded-lg bg-warn-bg px-3 py-2.5 text-warn-icon md:max-lg:mt-1.5 md:max-lg:[grid-area:alert]" role="status">
+            <div
+                class="flex gap-2.5 rounded-lg bg-warn-bg px-3 py-2.5 text-warn-icon md:max-lg:mt-1.5 md:max-lg:[grid-area:alert]"
+                role="status"
+            >
                 <Icon name="warning" size={16} />
                 <span class="flex flex-col gap-0.5 text-xs font-normal text-warn-text">
                     <strong class="text-sm font-medium">{w.alert.title}</strong>
@@ -48,18 +52,25 @@
                 </span>
             </div>
         {/if}
-        <ul class="mt-auto flex justify-between border-t border-divider pt-4 md:max-lg:m-0 md:max-lg:gap-5 md:max-lg:justify-self-end md:max-lg:border-t-0 md:max-lg:border-l md:max-lg:pt-0 md:max-lg:pl-8 md:max-lg:[grid-area:forecast]" aria-label="Next five days">
+        <ul
+            class="mt-auto flex justify-between border-t border-divider pt-4 md:max-lg:m-0 md:max-lg:gap-5 md:max-lg:justify-self-end md:max-lg:border-t-0 md:max-lg:border-l md:max-lg:pt-0 md:max-lg:pl-8 md:max-lg:[grid-area:forecast]"
+            aria-label="Next five days"
+        >
             {#each w.days as d (d.date)}
                 <li class="flex w-12 flex-col items-center gap-2">
                     <span class="text-xs text-secondary">{weekday(d.date)}</span>
-                    <span class="text-secondary" title={weatherLabel(d.code)}><Icon name={weatherIcon(d.code)} size={20} /></span>
+                    <span class="text-secondary" title={weatherLabel(d.code)}>
+                        <Icon name={weatherIcon(d.code)} size={20} />
+                    </span>
                     <span class="text-sm font-normal">{d.hi}°</span>
                     <span class="-mt-1.5 text-sm font-normal text-tertiary">{d.lo}°</span>
                 </li>
             {/each}
         </ul>
     {:else if res.error}
-        <p class="text-xs font-normal text-secondary md:max-lg:[grid-area:note]">Weather is unavailable right now. {res.error}.</p>
+        <p class="text-xs font-normal text-secondary md:max-lg:[grid-area:note]">
+            Weather is unavailable right now. {res.error}.
+        </p>
     {:else}
         <div class="flex items-center gap-5 md:max-lg:[grid-area:now]" aria-hidden="true">
             <Skeleton width="36px" height="36px" class="rounded-full!" />
@@ -71,7 +82,10 @@
             </span>
         </div>
         <Skeleton width="240px" height="10px" class="md:max-lg:[grid-area:note]" />
-        <ul class="mt-auto flex justify-between border-t border-divider pt-4 md:max-lg:m-0 md:max-lg:gap-5 md:max-lg:justify-self-end md:max-lg:border-t-0 md:max-lg:border-l md:max-lg:pt-0 md:max-lg:pl-8 md:max-lg:[grid-area:forecast]" aria-hidden="true">
+        <ul
+            class="mt-auto flex justify-between border-t border-divider pt-4 md:max-lg:m-0 md:max-lg:gap-5 md:max-lg:justify-self-end md:max-lg:border-t-0 md:max-lg:border-l md:max-lg:pt-0 md:max-lg:pl-8 md:max-lg:[grid-area:forecast]"
+            aria-hidden="true"
+        >
             {#each Array(5) as _, i (i)}
                 <li class="flex w-12 flex-col items-center gap-2">
                     <Skeleton width="26px" height="10px" />
