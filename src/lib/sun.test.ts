@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 
-import { dayPhase, sunElevation } from './sun'
+import { dayPhase } from './sun'
 
 const LONDON = { lat: 51.5, lon: -0.13 }
-
-describe('sunElevation', () => {
-    it('puts the June noon sun high over London and below the horizon at midnight', () => {
-        expect(sunElevation(new Date('2026-06-21T12:00:00Z'), LONDON.lat, LONDON.lon)).toBeGreaterThan(55)
-        expect(sunElevation(new Date('2026-06-21T00:00:00Z'), LONDON.lat, LONDON.lon)).toBeLessThan(0)
-    })
-})
 
 describe('dayPhase', () => {
     it('is null without coordinates', () => {

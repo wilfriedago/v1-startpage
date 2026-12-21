@@ -15,6 +15,9 @@
     "fmt:fix": "vp fmt --write",
     "test": "vp test"
   },
+  "dependencies": {
+    "suncalc": "^2.1.4"
+  },
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@imput/helium-prism": "^0.2.0",
