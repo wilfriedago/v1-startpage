@@ -47,10 +47,10 @@
 
 <div class="@container flex min-w-0 flex-col">
     <!-- One size for hours, minutes, seconds and am/pm. A Plex Mono glyph with this tracking is
-         ~0.56em wide, so the line shrinks to fit its column when seconds or am/pm make it long.
-         Flex layout drops the whitespace between the parts, so the markup can wrap freely. -->
+        ~0.56em wide, so the line shrinks to fit its column when seconds or am/pm make it long.
+        Flex layout drops the whitespace between the parts, so the markup can wrap freely. -->
     <time
-        class="-ml-[0.04em] flex items-baseline leading-none font-light tracking-[-0.045em] whitespace-nowrap text-primary tabular-nums"
+        class="flex items-baseline leading-none font-semibold tracking-[-0.045em] whitespace-nowrap text-primary tabular-nums"
         datetime={date.toISOString()}
         style:font-size="min(var(--clock-size), calc(100cqi / ({chars} * 0.56 + 0.4)))"
     >
@@ -59,7 +59,7 @@
             <span class="text-secondary">:{face.seconds}</span>
         {/if}
         {#if face.period}
-            <span class="ml-[0.3em] text-secondary">{face.period}</span>
+            <span class="ml-[0.3em] text-secondary uppercase">{face.period}</span>
         {/if}
     </time>
 
@@ -95,7 +95,7 @@
                     >
                         <span>{w.face.main}</span>
                         {#if w.face.period}
-                            <span class="text-base text-tertiary">{w.face.period}</span>
+                            <span class="text-base text-tertiary uppercase">{w.face.period}</span>
                         {/if}
                     </span>
                     <span class="flex gap-2 text-xs font-normal text-secondary">
